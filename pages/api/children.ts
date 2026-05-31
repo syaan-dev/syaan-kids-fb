@@ -1,46 +1,56 @@
-import type { NextApiRequest, NextApiResponse } from 'next'
-import fs from 'fs'
-import path from 'path'
-import { verifyToken } from '../../lib/auth'
-
-const CHILDREN_PATH = path.join(process.cwd(), 'data', 'children.json')
-
-function readChildren() {
-  const raw = fs.readFileSync(CHILDREN_PATH, 'utf-8')
-  return JSON.parse(raw || '[]')
-}
-
-function writeChildren(list: any[]) {
-  fs.writeFileSync(CHILDREN_PATH, JSON.stringify(list, null, 2))
-}
+import type { NextApiRequest, NextApiResponse } from "next";
+import { verifyToken } from "../../lib/auth";
+import { getDb } from "../../lib/db";
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
-  const cookie = req.headers.cookie
-  if (!cookie) return res.status(401).json({ error: 'not authenticated' })
-  const m = cookie.match(/token=([^;]+)/)
-  const token = m ? m[1] : null
-  if (!token) return res.status(401).json({ error: 'not authenticated' })
-  const payload: any = verifyToken(token as string)
-  if (!payload) return res.status(401).json({ error: 'invalid token' })
+  const cookie = req.headers.cookie;
+  if (!cookie) return res.status(401).json({ error: "not authenticated" });
+  const m = cookie.match(/token=([^;]+)/);
+  const token = m ? m[1] : null;
+  if (!token) return res.status(401).json({ error: "not authenticated" });
+  const payload: any = verifyToken(token as string);
+  if (!payload) return res.status(401).json({ error: "invalid token" });
 
-  // GET: list children
-  if (req.method === 'GET') {
-    const list = readChildren()
-    return res.json({ children: list })
+  const db = getDb();
+
+  if (req.method === "GET") {
+    const children = db
+      .prepare("SELECT * FROM children ORDER BY firstName")
+      .all();
+    return res.json({ children });
   }
 
-  // POST: create child (educator or admin)
-  if (req.method === 'POST') {
-    if (!['admin','educator'].includes(payload.role)) return res.status(403).json({ error: 'forbidden' })
-    const body = req.body
-    if (!body || !body.firstName) return res.status(400).json({ error: 'firstName required' })
-    const list = readChildren()
-    const newChild = { id: `child-${Date.now()}`, ...body }
-    list.push(newChild)
-    writeChildren(list)
-    return res.status(201).json({ child: newChild })
+  if (req.method === "POST") {
+    if (!["admin", "educator"].includes(payload.role))
+      return res.status(403).json({ error: "forbidden" });
+    const { firstName, lastName, dob, allergies, classId } = req.body || {};
+    if (!firstName)
+      return res.status(400).json({ error: "firstName required" });
+    const id = `child-${Date.now()}`;
+    db.prepare(
+      "INSERT INTO children (id, firstName, lastName, dob, allergies, classId) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(
+      id,
+      firstName,
+      lastName || "",
+      dob || "",
+      allergies || "",
+      classId || "",
+    );
+    const child = db.prepare("SELECT * FROM children WHERE id = ?").get(id);
+    return res.status(201).json({ child });
   }
 
-  // PUT and DELETE could be added later
-  return res.status(405).end()
+  if (req.method === "DELETE") {
+    if (payload.role !== "admin")
+      return res.status(403).json({ error: "forbidden" });
+    const { id } = req.body || {};
+    if (!id) return res.status(400).json({ error: "id required" });
+    db.prepare("DELETE FROM child_guardians WHERE childId = ?").run(id);
+    db.prepare("DELETE FROM attendance WHERE childId = ?").run(id);
+    db.prepare("DELETE FROM children WHERE id = ?").run(id);
+    return res.json({ ok: true });
+  }
+
+  return res.status(405).end();
 }
