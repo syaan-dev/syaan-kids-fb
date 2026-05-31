@@ -1,0 +1,18 @@
+# Node
+node_modules/
+.dist/
+.env
+.env.*
+# macOS
+.DS_Store
+# Logs
+logs
+*.log
+npm-debug.log*
+# IDE
+.vscode/
+.idea/
+# Python virtualenv
+.venv/
+# Build
+.build/
