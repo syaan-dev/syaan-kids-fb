@@ -1,24 +1,80 @@
-# Node
+# ─── Node / npm ────────────────────────────────────────────────────────────────
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+
+# ─── Next.js (root + client) ───────────────────────────────────────────────────
+.next/
+client/.next/
+out/
+client/out/
+
+# ─── Build output ──────────────────────────────────────────────────────────────
+dist/
 .dist/
+build/
+client/build/
+server/dist/
+.build/
+
+# ─── Environment / secrets ─────────────────────────────────────────────────────
 .env
 .env.*
-# Next.js
-.next/
-# macOS
-.DS_Store
-# Logs
-logs
+!.env.example
+client/.env.local
+client/.env.*.local
+server/.env
+
+# ─── Uploads / generated data ──────────────────────────────────────────────────
+server/uploads/
+data/*.json
+
+# ─── Flutter (mobile-guardian & mobile-teacher) ────────────────────────────────
+mobile-guardian/.dart_tool/
+mobile-guardian/build/
+mobile-guardian/.flutter-plugins
+mobile-guardian/.flutter-plugins-dependencies
+mobile-guardian/*.iml
+mobile-guardian/ios/Flutter/flutter_export_environment.sh
+mobile-guardian/macos/Flutter/ephemeral/
+
+mobile-teacher/.dart_tool/
+mobile-teacher/build/
+mobile-teacher/.flutter-plugins
+mobile-teacher/.flutter-plugins-dependencies
+mobile-teacher/*.iml
+mobile-teacher/ios/Flutter/flutter_export_environment.sh
+mobile-teacher/macos/Flutter/ephemeral/
+
+# ─── Logs ──────────────────────────────────────────────────────────────────────
+logs/
 *.log
-npm-debug.log*
-# IDE
+
+# ─── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+
+# ─── IDE / editors ─────────────────────────────────────────────────────────────
 .vscode/
 .idea/
-# Python virtualenv
+*.swp
+*.swo
+
+# ─── TypeScript ────────────────────────────────────────────────────────────────
+*.tsbuildinfo
+
+# ─── Testing / coverage ────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# ─── Python virtualenv ─────────────────────────────────────────────────────────
 .venv/
-# Build
-.build/
-# Database
-data/app.db
-data/app.db-wal
-data/app.db-shm
+
+# ─── Misc ──────────────────────────────────────────────────────────────────────
+*.pem
+.cache/
+tmp/
+
