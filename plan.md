@@ -130,3 +130,41 @@ Contact & references
 
 ---
 Notes: This plan is optimized for launching a usable product quickly while keeping a path to scale and comply with GDPR. Adjust timelines depending on team size (1–2 engineers + 1 designer + part-time PM recommended).
+
+Progress update — implemented (by assistant)
+- MVP plan created and saved to plan.md (this file).
+- Repository initialized and committed with README and .gitignore.
+- Scaffolding: Next.js + TypeScript app with basic folder structure.
+- Authentication: JWT-based login (POST /api/auth/login) and session check (GET /api/auth/me). Admin user created: admin@example.com / password.
+- User roles: admin, educator, guardian supported in auth payload.
+- Children management: GET /api/children and POST /api/children (RBAC: admin/educator). UI: /children.
+- Attendance: GET /api/attendance?date=YYYY-MM-DD and POST /api/attendance to mark present/absent (RBAC: admin/educator). UI: /attendance.
+- CSV export: GET /api/attendance_export?date=YYYY-MM-DD (adds Export CSV button in UI).
+- Guardian support: guardian role and read-only API at /api/guardian/children; Guardian UI at /guardian. A sample guardian user was added: guardian1@example.com / password and linked to the first child.
+
+How to test locally
+1. Install and run:
+   - npm install
+   - npm run dev
+2. Login as admin:
+   - Visit /login and use admin@example.com / password
+   - Visit /dashboard, /children, /attendance
+3. Children flow:
+   - Go to /children, add a child (admin or educator)
+   - Confirm the child appears in the list and in data/children.json
+4. Attendance flow:
+   - As admin/educator, go to /attendance and mark child Present or Absent
+   - Export CSV via the Export CSV button and verify contents
+5. Guardian flow:
+   - Login as guardian1@example.com / password at /login
+   - Visit /guardian to see linked children and today's attendance (read-only)
+6. API testing:
+   - Use curl/Postman to POST /api/auth/login to receive HTTP-only cookie `token`
+   - Call protected endpoints (e.g., /api/children, /api/attendance) with the cookie included
+
+Notes & next steps
+- Persistence: Current implementation uses JSON files in data/ for quick iteration. Plan to migrate to PostgreSQL + Prisma or Supabase before production.
+- Security: Use stronger secrets (set JWT_SECRET), secure cookies (Secure, SameSite), HTTPS, and rotate secrets. Implement rate limits and input validation.
+- Next priorities: messaging (educator↔guardian), daily reports with photo uploads (media storage), PWA push notifications, and a basic admin dashboard.
+
+If you want, I can now: (a) implement messaging, (b) add photo uploads for reports, (c) migrate to PostgreSQL+Prisma. Pick one and I'll continue.
