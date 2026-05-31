@@ -17,6 +17,24 @@ export default function AttendancePage(){
     })
   }, [])
 
+  async function exportCSV(){
+    try{
+      const res = await fetch(`/api/attendance_export?date=${today}`)
+      if (!res.ok) return setError('Export failed')
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `attendance-${today}.csv`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    }catch(e){
+      setError('Export failed')
+    }
+  }
+
   async function mark(childId: string, status: string){
     const res = await fetch('/api/attendance', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ childId, status }) })
     const j = await res.json()
@@ -34,7 +52,10 @@ export default function AttendancePage(){
 
   return (
     <main style={{padding:'2rem'}}>
-      <h1>Attendance — {today}</h1>
+      <div style={{display:'flex', alignItems:'center', gap:'1rem'}}>
+        <h1>Attendance — {today}</h1>
+        <button onClick={() => exportCSV()} style={{marginLeft:'0.5rem'}}>Export CSV</button>
+      </div>
       {error && <p style={{color:'red'}}>{error}</p>}
       <ul>
         {children.map(c=> (
