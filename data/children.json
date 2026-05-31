@@ -5,6 +5,9 @@
     "lastName": "Anderson",
     "dob": "2020-04-12",
     "allergies": "None",
-    "classId": "class-a"
+    "classId": "class-a",
+    "guardians": [
+      "user-guardian1"
+    ]
   }
 ]
