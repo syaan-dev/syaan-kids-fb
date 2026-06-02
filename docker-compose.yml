@@ -1,0 +1,49 @@
+services:
+  # ── MySQL database ────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: syaan-kids-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: syaan_root_pass
+      MYSQL_DATABASE: syaan_kids
+    volumes:
+      - syaan_mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psyaan_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── All application services ──────────────────────────────
+  services:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: syaan-kids-services
+    restart: unless-stopped
+    ports:
+      - "3000:3000" # Next.js client (web admin)
+      - "4000:4000" # Express API server
+      - "8080:8080" # mobile-guardian Flutter web
+      - "8081:8081" # mobile-teacher Flutter web
+    environment:
+      NODE_ENV: production
+      # API server
+      PORT: 4000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: syaan_root_pass
+      DB_NAME: syaan_kids
+      # Next.js rewrites — proxy /api/* to the local API server
+      API_URL: http://localhost:4000
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  syaan_mysql_data:

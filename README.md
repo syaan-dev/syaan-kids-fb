@@ -116,6 +116,51 @@ This starts both servers concurrently:
 
 ---
 
+## Run Locally with Docker Compose
+
+Use this flow when you want MySQL in one container and all app services (server, client, mobile-guardian web, mobile-teacher web) in one container.
+
+### 1. Build and start containers
+
+    docker compose up -d --build
+
+### 2. Check container status
+
+    docker compose ps
+
+Expected endpoints:
+
+- Web client: http://localhost:3000
+- API: http://localhost:4000/api
+- Guardian web app: http://localhost:8080
+- Teacher web app: http://localhost:8081
+- MySQL: localhost:3306
+
+### 3. Run migration (inside services container)
+
+    docker compose exec services node /app/server/dist/scripts/migrate.js
+
+### 4. Seed demo data for testing
+
+    docker compose exec services node /app/server/dist/scripts/seed.js
+
+### 5. View logs
+
+    docker compose logs -f services
+
+### 6. Stop containers
+
+    docker compose down
+
+### Optional: reset database for a clean test run
+
+    docker compose down -v
+    docker compose up -d --build
+    docker compose exec services node /app/server/dist/scripts/migrate.js
+    docker compose exec services node /app/server/dist/scripts/seed.js
+
+---
+
 ## Demo Accounts
 
 | Email                 | Password | Role     |

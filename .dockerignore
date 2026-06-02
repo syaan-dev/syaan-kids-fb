@@ -1,0 +1,52 @@
+# Git
+.git
+.gitignore
+
+# Node
+node_modules
+npm-debug.log
+**/node_modules
+
+# Next.js build output (will be built in Docker)
+client/.next
+
+# Server build output (will be built in Docker)
+server/dist
+
+# Flutter build caches (will be built in Docker)
+mobile-guardian/build
+mobile-teacher/build
+mobile-guardian/.dart_tool
+mobile-teacher/.dart_tool
+mobile-guardian/.flutter-plugins
+mobile-teacher/.flutter-plugins
+mobile-guardian/.flutter-plugins-dependencies
+mobile-teacher/.flutter-plugins-dependencies
+
+# iOS / Android native (not needed for web build)
+mobile-guardian/ios
+mobile-guardian/android
+mobile-guardian/linux
+mobile-guardian/macos
+mobile-guardian/windows
+mobile-teacher/ios
+mobile-teacher/android
+mobile-teacher/linux
+mobile-teacher/macos
+mobile-teacher/windows
+
+# Docs and misc
+docs
+*.md
+scripts/seed-db.js
+
+# Env files (inject via docker-compose environment)
+.env
+.env.*
+
+# Test files
+**/__tests__
+**/*.test.*
+**/test/
+jest.config.*
+jest.setup.*
