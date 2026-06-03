@@ -384,10 +384,7 @@ class _AttendanceCard extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w600)),
                       if (att?.checkInTime != null)
                         Text(
-                          'In: ${att!.checkInTime}' +
-                              (att.checkOutTime != null
-                                  ? '  ·  Out: ${att.checkOutTime}'
-                                  : ''),
+                          'In: ${att!.checkInTime}${att.checkOutTime != null ? '  ·  Out: ${att.checkOutTime}' : ''}',
                           style:
                               const TextStyle(fontSize: 11, color: Colors.grey),
                         ),

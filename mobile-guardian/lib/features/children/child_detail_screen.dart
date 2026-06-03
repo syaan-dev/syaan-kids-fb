@@ -44,9 +44,7 @@ class _ChildDetailScreenState extends State<ChildDetailScreen>
     await Future.wait(List.generate(7, (i) {
       final date = now.subtract(Duration(days: i));
       final dateStr = DateFormat('yyyy-MM-dd').format(date);
-      return api
-          .get('/api/attendance', query: {'date': dateStr})
-          .then((res) {
+      return api.get('/api/attendance', query: {'date': dateStr}).then((res) {
         final all = (res.data['attendance'] as List<dynamic>? ?? []);
         for (final j in all) {
           final att = Attendance.fromJson(j as Map<String, dynamic>);
@@ -55,18 +53,20 @@ class _ChildDetailScreenState extends State<ChildDetailScreen>
       }).catchError((_) {});
     }));
     results.sort((a, b) => b.date.compareTo(a.date));
-    if (mounted) setState(() {
-      _weekAttendance = results;
-      _loadingAtt = false;
-    });
+    if (mounted) {
+      setState(() {
+        _weekAttendance = results;
+        _loadingAtt = false;
+      });
+    }
   }
 
   Future<void> _loadReports() async {
     try {
       final res = await context.read<ApiClient>().get(
-            '/api/reports',
-            query: {'childId': widget.child.id},
-          );
+        '/api/reports',
+        query: {'childId': widget.child.id},
+      );
       if (mounted) {
         setState(() {
           _reports = (res.data['reports'] as List<dynamic>? ?? [])
@@ -198,9 +198,8 @@ class _AttendanceTab extends StatelessWidget {
         return ListTile(
           leading: Icon(icon, color: color),
           title: Text(att.date),
-          subtitle: att.markedBy != null
-              ? Text('Marked by ${att.markedBy}')
-              : null,
+          subtitle:
+              att.markedBy != null ? Text('Marked by ${att.markedBy}') : null,
           trailing: Chip(
             label: Text(att.status.toUpperCase(),
                 style: TextStyle(color: color, fontSize: 11)),
@@ -250,8 +249,8 @@ class _ReportsTab extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(r.date,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.bold)),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
                           if (r.authorName != null)
                             Text('by ${r.authorName}',
                                 style: const TextStyle(

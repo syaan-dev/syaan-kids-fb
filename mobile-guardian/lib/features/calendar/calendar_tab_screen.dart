@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
 import 'events_screen.dart';
 import 'schedule_screen.dart';
 import 'holidays_screen.dart';

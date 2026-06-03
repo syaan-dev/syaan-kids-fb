@@ -135,7 +135,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
                       )
                     else ...[
                       DropdownButtonFormField<String>(
-                        value: _selectedEmail,
+                        initialValue: _selectedEmail,
                         decoration: const InputDecoration(
                           labelText: 'To',
                           prefixIcon: Icon(Icons.person_outline),
@@ -175,8 +175,9 @@ class _ComposeScreenState extends State<ComposeScreen> {
                             child: Icon(Icons.message_outlined),
                           ),
                         ),
-                        validator: (v) =>
-                            v?.isNotEmpty == true ? null : 'Message body required',
+                        validator: (v) => v?.isNotEmpty == true
+                            ? null
+                            : 'Message body required',
                       ),
                     ],
                   ],

@@ -166,7 +166,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
                       )
                     else ...[
                       DropdownButtonFormField<String>(
-                        value: _selectedEmail,
+                        initialValue: _selectedEmail,
                         decoration: const InputDecoration(
                           labelText: 'To (Guardian)',
                           prefixIcon: Icon(Icons.person_outline),

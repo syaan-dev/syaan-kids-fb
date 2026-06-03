@@ -205,7 +205,7 @@ class _InfoTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _SectionHeader('Personal Details'),
+        const _SectionHeader('Personal Details'),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -232,7 +232,7 @@ class _InfoTab extends StatelessWidget {
         const SizedBox(height: 16),
         if (child.allergies?.isNotEmpty == true ||
             child.medicalNotes?.isNotEmpty == true) ...[
-          _SectionHeader('Medical Information'),
+          const _SectionHeader('Medical Information'),
           const SizedBox(height: 8),
           Card(
             child: Padding(
@@ -281,7 +281,7 @@ class _InfoTab extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         if (child.guardians.isNotEmpty) ...[
-          _SectionHeader('Guardians & Emergency Contacts'),
+          const _SectionHeader('Guardians & Emergency Contacts'),
           const SizedBox(height: 8),
           ...child.guardians.map((g) => Card(
                 margin: const EdgeInsets.only(bottom: 8),

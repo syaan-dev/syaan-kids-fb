@@ -81,8 +81,9 @@ class AttendanceCalendarScreenState extends State<AttendanceCalendarScreen> {
       if (_month == 1) {
         _month = 12;
         _year--;
-      } else
+      } else {
         _month--;
+      }
     });
     _loadData();
   }
@@ -92,8 +93,9 @@ class AttendanceCalendarScreenState extends State<AttendanceCalendarScreen> {
       if (_month == 12) {
         _month = 1;
         _year++;
-      } else
+      } else {
         _month++;
+      }
     });
     _loadData();
   }
@@ -109,9 +111,8 @@ class AttendanceCalendarScreenState extends State<AttendanceCalendarScreen> {
   String _getAttendanceStatus(int day) {
     final dateStr =
         '$_year-${_month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
-    final record = _attendance
-        .where((a) => _toDateStr(a['date']) == dateStr)
-        .toList();
+    final record =
+        _attendance.where((a) => _toDateStr(a['date']) == dateStr).toList();
     if (record.isEmpty) return 'none';
     return record.first['status'] ?? 'none';
   }
@@ -283,179 +284,175 @@ class AttendanceCalendarScreenState extends State<AttendanceCalendarScreen> {
 
     return Column(
       children: [
-            // Child selector
-            if (_children.length > 1)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: DropdownButton<String>(
-                  value: _selectedChildId,
-                  isExpanded: true,
-                  items: _children
-                      .map((c) => DropdownMenuItem(
-                            value: c['id'] as String,
-                            child: Text('${c['firstName']} ${c['lastName']}'),
-                          ))
-                      .toList(),
-                  onChanged: (v) {
-                    setState(() => _selectedChildId = v);
-                    _loadData();
-                  },
-                ),
-              ),
-
-            // Month navigation
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                      onPressed: _prevMonth,
-                      icon: const Icon(Icons.chevron_left)),
-                  Text('${months[_month - 1]} $_year',
-                      style: Theme.of(context).textTheme.titleMedium),
-                  IconButton(
-                      onPressed: _nextMonth,
-                      icon: const Icon(Icons.chevron_right)),
-                ],
-              ),
+        // Child selector
+        if (_children.length > 1)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: DropdownButton<String>(
+              value: _selectedChildId,
+              isExpanded: true,
+              items: _children
+                  .map((c) => DropdownMenuItem(
+                        value: c['id'] as String,
+                        child: Text('${c['firstName']} ${c['lastName']}'),
+                      ))
+                  .toList(),
+              onChanged: (v) {
+                setState(() => _selectedChildId = v);
+                _loadData();
+              },
             ),
+          ),
 
-            // Day headers
-            Padding(
+        // Month navigation
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                  onPressed: _prevMonth, icon: const Icon(Icons.chevron_left)),
+              Text('${months[_month - 1]} $_year',
+                  style: Theme.of(context).textTheme.titleMedium),
+              IconButton(
+                  onPressed: _nextMonth, icon: const Icon(Icons.chevron_right)),
+            ],
+          ),
+        ),
+
+        // Day headers
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+                .map((d) => Expanded(
+                      child: Center(
+                        child: Text(d,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: Colors.grey)),
+                      ),
+                    ))
+                .toList(),
+          ),
+        ),
+        const SizedBox(height: 4),
+
+        // Calendar grid
+        if (_loading)
+          const Expanded(child: Center(child: CircularProgressIndicator()))
+        else
+          Expanded(
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
-                    .map((d) => Expanded(
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7),
+                itemCount: firstDay + daysInMonth,
+                itemBuilder: (context, index) {
+                  if (index < firstDay) return const SizedBox();
+                  final day = index - firstDay + 1;
+                  final attStatus = _getAttendanceStatus(day);
+                  final notice = _getNotice(day);
+                  final today = DateTime.now();
+                  final isToday = day == today.day &&
+                      _month == today.month &&
+                      _year == today.year;
+                  final isFutureOrToday = !DateTime(_year, _month, day)
+                      .isBefore(DateTime(today.year, today.month, today.day));
+
+                  Color bgColor;
+                  Widget? badge;
+
+                  if (notice != null) {
+                    bgColor = notice['type'] == 'vacation'
+                        ? Colors.blue.shade100
+                        : Colors.purple.shade100;
+                    badge = Positioned(
+                      top: 2,
+                      right: 2,
+                      child: Icon(
+                        notice['type'] == 'vacation'
+                            ? Icons.beach_access
+                            : Icons.sick,
+                        size: 8,
+                        color: notice['type'] == 'vacation'
+                            ? Colors.blue.shade700
+                            : Colors.purple.shade700,
+                      ),
+                    );
+                  } else {
+                    switch (attStatus) {
+                      case 'present':
+                        bgColor = Colors.green.shade100;
+                        break;
+                      case 'absent':
+                        bgColor = Colors.red.shade100;
+                        break;
+                      case 'late':
+                        bgColor = Colors.orange.shade100;
+                        break;
+                      default:
+                        bgColor = isFutureOrToday
+                            ? Colors.grey.shade100
+                            : Colors.grey.shade50;
+                    }
+                  }
+
+                  return GestureDetector(
+                    onTap: () => _onDayTapped(day),
+                    child: Stack(
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: bgColor,
+                            borderRadius: BorderRadius.circular(8),
+                            border: isToday
+                                ? Border.all(color: Colors.indigo, width: 2)
+                                : null,
+                          ),
                           child: Center(
-                            child: Text(d,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                    color: Colors.grey)),
-                          ),
-                        ))
-                    .toList(),
-              ),
-            ),
-            const SizedBox(height: 4),
-
-            // Calendar grid
-            if (_loading)
-              const Expanded(child: Center(child: CircularProgressIndicator()))
-            else
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: GridView.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 7),
-                    itemCount: firstDay + daysInMonth,
-                    itemBuilder: (context, index) {
-                      if (index < firstDay) return const SizedBox();
-                      final day = index - firstDay + 1;
-                      final attStatus = _getAttendanceStatus(day);
-                      final notice = _getNotice(day);
-                      final today = DateTime.now();
-                      final isToday = day == today.day &&
-                          _month == today.month &&
-                          _year == today.year;
-                      final isFutureOrToday = !DateTime(_year, _month, day)
-                          .isBefore(
-                              DateTime(today.year, today.month, today.day));
-
-                      Color bgColor;
-                      Widget? badge;
-
-                      if (notice != null) {
-                        bgColor = notice['type'] == 'vacation'
-                            ? Colors.blue.shade100
-                            : Colors.purple.shade100;
-                        badge = Positioned(
-                          top: 2,
-                          right: 2,
-                          child: Icon(
-                            notice['type'] == 'vacation'
-                                ? Icons.beach_access
-                                : Icons.sick,
-                            size: 8,
-                            color: notice['type'] == 'vacation'
-                                ? Colors.blue.shade700
-                                : Colors.purple.shade700,
-                          ),
-                        );
-                      } else {
-                        switch (attStatus) {
-                          case 'present':
-                            bgColor = Colors.green.shade100;
-                            break;
-                          case 'absent':
-                            bgColor = Colors.red.shade100;
-                            break;
-                          case 'late':
-                            bgColor = Colors.orange.shade100;
-                            break;
-                          default:
-                            bgColor = isFutureOrToday
-                                ? Colors.grey.shade100
-                                : Colors.grey.shade50;
-                        }
-                      }
-
-                      return GestureDetector(
-                        onTap: () => _onDayTapped(day),
-                        child: Stack(
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                color: bgColor,
-                                borderRadius: BorderRadius.circular(8),
-                                border: isToday
-                                    ? Border.all(color: Colors.indigo, width: 2)
-                                    : null,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  '$day',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: isToday
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                  ),
-                                ),
+                            child: Text(
+                              '$day',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isToday
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
                               ),
                             ),
-                            if (badge != null) badge,
-                          ],
+                          ),
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-            // Legend
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 12,
-                runSpacing: 4,
-                children: [
-                  _legendDot(Colors.green.shade100, 'Present'),
-                  _legendDot(Colors.red.shade100, 'Absent'),
-                  _legendDot(Colors.orange.shade100, 'Late'),
-                  _legendDot(Colors.purple.shade100, 'Notice: Absent'),
-                  _legendDot(Colors.blue.shade100, 'Notice: Vacation'),
-                ],
+                        if (badge != null) badge,
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
-            const SizedBox(height: 8),
-          ],
-        );
+          ),
+
+        // Legend
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              _legendDot(Colors.green.shade100, 'Present'),
+              _legendDot(Colors.red.shade100, 'Absent'),
+              _legendDot(Colors.orange.shade100, 'Late'),
+              _legendDot(Colors.purple.shade100, 'Notice: Absent'),
+              _legendDot(Colors.blue.shade100, 'Notice: Vacation'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
   }
 
   Widget _legendDot(Color color, String label) {
@@ -559,7 +556,7 @@ class _AddNoticeSheetState extends State<_AddNoticeSheet> {
                 style: TextStyle(fontSize: 13, color: Colors.grey)),
             const SizedBox(height: 4),
             DropdownButtonFormField<String>(
-              value: _childId,
+              initialValue: _childId,
               decoration: const InputDecoration(
                   border: OutlineInputBorder(), isDense: true),
               items: widget.children
