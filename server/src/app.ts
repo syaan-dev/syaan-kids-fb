@@ -32,27 +32,42 @@ app.set("trust proxy", 1);
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
-const allowedOrigins = (
-  process.env.CLIENT_URL || "http://localhost:3000"
-).split(",").map((s) => s.trim()).concat([
-  "http://localhost:3000",
-  "http://localhost:4040",  // Flutter web default dev port
-  "http://localhost:8080",
-  "http://127.0.0.1:3000",
-  "http://127.0.0.1:8080",
-]);
+const normalizeOrigin = (value: string) =>
+  value
+    .replace(/[\u200B-\u200D\uFEFF\u2060]/g, "")
+    .trim()
+    .replace(/\/$/, "");
+
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((s) => normalizeOrigin(s))
+  .concat([
+    "http://localhost:3000",
+    "http://localhost:4040", // Flutter web default dev port
+    "http://localhost:8080",
+    "http://localhost:8081",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:8080",
+    "http://127.0.0.1:8081",
+  ])
+  .filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (mobile apps, curl, etc.)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) return callback(null, true);
+      const normalizedOrigin = normalizeOrigin(origin);
+      if (allowedOrigins.includes(normalizedOrigin))
+        return callback(null, true);
       // Allow any localhost port in development
-      if (process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      if (
+        process.env.NODE_ENV !== "production" &&
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)
+      ) {
         return callback(null, true);
       }
-      callback(new Error(`CORS: origin ${origin} not allowed`));
+      callback(new Error(`CORS: origin ${normalizedOrigin} not allowed`));
     },
     credentials: true,
   }),
